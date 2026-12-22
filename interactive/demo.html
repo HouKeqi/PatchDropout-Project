@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PatchDropout Demo</title>
+  <style>
+    :root {
+      color: #142c4b;
+      background: #fff;
+      font: 16px/1.5 system-ui, sans-serif;
+      --muted: #425b75;
+      --blue: #1758b1;
+      --line: #cfdeee;
+      --tint: #eff6ff;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+
+    main {
+      max-width: 54rem;
+      margin: auto;
+      padding: clamp(1rem, 4vw, 2rem);
+    }
+
+    h1 { margin: 0 0 .4rem; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.2; }
+    h2 { margin: 0; font-size: 1rem; }
+    p { margin: 0; color: var(--muted); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: .75rem 1.25rem;
+      margin: 1.1rem 0;
+      padding: .85rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: var(--tint);
+    }
+
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    legend { padding: 0; }
+    legend, .rate-label { display: block; margin-bottom: .3rem; font-size: .9rem; font-weight: 650; }
+    .modes { display: flex; flex-wrap: wrap; gap: .25rem; }
+    .modes label { display: flex; position: relative; }
+    .modes input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+    .modes span, select, button {
+      min-height: 2.65rem;
+      padding: .45rem .7rem;
+      border: 1px solid #8eaacb;
+      border-radius: .4rem;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .modes span { display: flex; align-items: center; }
+    .modes input:checked + span, button { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .modes input:focus-visible + span, select:focus-visible, button:focus-visible {
+      outline: 2px solid #123d80;
+      outline-offset: 2px;
+    }
+
+    select:disabled, button:disabled {
+      border-color: #bfcbd9;
+      background: #e5ebf2;
+      color: #52657b;
+      opacity: 1;
+      cursor: default;
+    }
+
+    .views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+    figure { margin: 0; border: 1px solid var(--line); border-radius: .65rem; overflow: hidden; }
+    figcaption { padding: .55rem .8rem; font-weight: 650; }
+    .landscape { display: block; width: 100%; height: auto; }
+    .grid-cell { fill: transparent; stroke: #183b60; stroke-opacity: .45; stroke-width: 1.25; }
+    .dropped .grid-cell { fill: #d4dae2; fill-opacity: .95; }
+    .patch-label { fill: #16395f; }
+    .dropped .patch-label { fill: #f6f8fa; }
+    .patch-number { fill: #fff; font-size: 16px; font-weight: 700; text-anchor: middle; }
+    .dropped .patch-number { fill: #38485a; }
+
+    .hint { margin: .65rem 0 1rem; font-size: .9rem; }
+    .sequence { display: flex; flex-wrap: wrap; gap: .35rem; margin: .45rem 0 1rem; padding: 0; list-style: none; }
+    .sequence li {
+      min-width: 2rem;
+      padding: .13rem .35rem;
+      border: 1px solid var(--line);
+      border-radius: .35rem;
+      background: var(--tint);
+      color: #134680;
+      text-align: center;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sequence li:first-child { background: #16395f; color: #fff; }
+
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: 0; }
+    .metrics > div { padding: .65rem .8rem; border: 1px solid var(--line); border-radius: .55rem; }
+    .metrics dt { font-size: .9rem; font-weight: 650; }
+    .metrics dd { margin: 0; color: var(--blue); font-size: 1.5rem; font-weight: 750; }
+    .formula { margin-top: .5rem; font-size: .9rem; }
+
+    @media (max-width: 32rem) {
+      .views { grid-template-columns: 1fr; }
+      .metrics > div { padding: .45rem; }
+      .metrics dt { font-size: .8rem; }
+      .controls { padding: .7rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>PatchDropout Demo</h1>
+    <p>Split the image into 16 patches and add positional embeddings. During training, randomly keep patches without replacement. Each kept patch retains its original position. Inference uses all 16 patches.</p>
+
+    <div class="controls">
+      <fieldset>
+        <legend>Mode</legend>
+        <div class="modes">
+          <label><input type="radio" name="mode" value="training" checked><span>Training</span></label>
+          <label><input type="radio" name="mode" value="inference"><span>Inference</span></label>
+        </div>
+      </fieldset>
+      <div>
+        <label class="rate-label" for="keep-rate">Keep Rate</label>
+        <select id="keep-rate">
+          <option value="25">25%</option>
+          <option value="50" selected>50%</option>
+          <option value="75">75%</option>
+          <option value="100">100%</option>
+        </select>
+      </div>
+      <button type="button" id="resample">Resample</button>
+    </div>
+
+    <div class="views">
+      <figure>
+        <figcaption>Original Image</figcaption>
+        <svg class="landscape" viewBox="0 0 320 320" role="img" aria-label="Mountain scene divided into a four-by-four grid, numbered 1 through 16 by row.">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop stop-color="#8bc9ec"/>
+              <stop offset="1" stop-color="#e3f4f7"/>
+            </linearGradient>
+            <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop stop-color="#8bd1d5"/>
+              <stop offset="1" stop-color="#3e92b4"/>
+            </linearGradient>
+            <path id="fir" d="M0 0 7 15h-4l7 12h-20l7-12h-4z M-1.5 26h3v7h-3z"/>
+            <g id="mountain-scene">
+              <rect width="320" height="320" fill="url(#sky)"/>
+              <circle cx="252" cy="66" r="24" fill="#fff1b9"/>
+              <path d="M0 179 48 125l37 39 44-48 46 48 57-53 88 79v49H0Z" fill="#91b5cb"/>
+              <path d="M0 209 98 72l55 78 42-52 125 119v33H0Z" fill="#4e7699"/>
+              <path d="m98 72 55 78-28-13-14 10-15-17-27 10-20 1Z" fill="#f3f8fc"/>
+              <path d="m195 98 59 56-32-10-14 7-15-15-20 9-20 5Z" fill="#dcecf4"/>
+              <path d="m98 72 55 78 42-52-23 85 43 48-112-2 24-54Z" fill="#284f75" opacity=".24"/>
+              <path d="M0 211c56-33 105-27 155 6 47-38 104-53 165-28v131H0Z" fill="#5e958c"/>
+              <path d="M0 235c62-28 107-27 159-12 59-13 117-11 161 11v86H0Z" fill="url(#lake)"/>
+              <path d="M0 266c40-17 74-19 122-15-51 17-74 38-89 69H0Zm320-42c-28-7-61-4-99 9 36-2 62 10 99 33Z" fill="#36786f"/>
+              <path d="M0 288c30-14 56-22 87-25-19 15-38 35-54 57H0Z" fill="#23615c"/>
+              <path d="M126 246h36m25 0h30m-92 30h84m-113 20h44m88-16h53m-95 20h74" fill="none" stroke="#d5f1ec" stroke-width="2.5" stroke-linecap="round" opacity=".72"/>
+              <g fill="#245754">
+                <use href="#fir" transform="translate(28 233) scale(1.35)"/>
+                <use href="#fir" transform="translate(48 254)"/>
+                <use href="#fir" transform="translate(14 260) scale(1.1)"/>
+                <use href="#fir" transform="translate(284 202) scale(.85)"/>
+                <use href="#fir" transform="translate(303 190) scale(1.4)"/>
+              </g>
+            </g>
+          </defs>
+          <use href="#mountain-scene"/>
+          <g id="original-grid" aria-hidden="true"></g>
+        </svg>
+      </figure>
+      <figure>
+        <figcaption>Sampled Patches</figcaption>
+        <svg class="landscape" viewBox="0 0 320 320" role="img" aria-label="The same grid with discarded patches shown in gray. Kept patch numbers appear in the input sequence below.">
+          <use href="#mountain-scene"/>
+          <g id="sample-grid" aria-hidden="true"></g>
+        </svg>
+      </figure>
+    </div>
+
+    <p class="hint">Gray cells mark the original locations of dropped patches. Their tokens are removed from the input sequence.</p>
+    <h2 id="sequence-heading">Input Token Sequence</h2>
+    <p class="hint">One <strong>[CLS]</strong> token is always kept and is excluded from sampling.</p>
+    <ol id="sequence" class="sequence" aria-labelledby="sequence-heading" role="list"></ol>
+
+    <dl class="metrics" aria-live="polite" aria-atomic="true">
+      <div><dt>Kept Patches</dt><dd id="kept-patches">8</dd></div>
+      <div><dt>Sequence Length</dt><dd id="sequence-length">9</dd></div>
+      <div><dt>Attention Matrix Entries</dt><dd id="attention-entries">81</dd></div>
+    </dl>
+    <p class="formula">Sequence length includes [CLS]. Each attention head has length × length score entries.</p>
+    <noscript><p>Enable JavaScript to use the sampling controls.</p></noscript>
+  </main>
+
+  <script>
+    const patchIds = Array.from({ length: 16 }, (_, index) => index + 1);
+    const keepRate = document.querySelector('#keep-rate');
+    const resample = document.querySelector('#resample');
+    const modeInputs = document.querySelectorAll('[name="mode"]');
+    const sequence = document.querySelector('#sequence');
+    const keptPatches = document.querySelector('#kept-patches');
+    const sequenceLength = document.querySelector('#sequence-length');
+    const attentionEntries = document.querySelector('#attention-entries');
+    const svgNamespace = 'http://www.w3.org/2000/svg';
+    const cellSize = 80;
+
+    function svgElement(tag, attributes) {
+      const element = document.createElementNS(svgNamespace, tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        element.setAttribute(name, value);
+      }
+      return element;
+    }
+
+    function drawGrid(grid) {
+      return patchIds.map((id, index) => {
+        const x = (index % 4) * cellSize;
+        const y = Math.floor(index / 4) * cellSize;
+        const cell = svgElement('g', { transform: `translate(${x} ${y})` });
+        const background = svgElement('rect', { class: 'grid-cell', width: cellSize, height: cellSize });
+        const label = svgElement('rect', { class: 'patch-label', x: 6, y: 6, width: 27, height: 23, rx: 4 });
+        const number = svgElement('text', { class: 'patch-number', x: 19.5, y: 23 });
+        number.textContent = id;
+        cell.append(background, label, number);
+        grid.append(cell);
+        return cell;
+      });
+    }
+
+    function samplePatches(rate) {
+      const count = patchIds.length * rate / 100;
+      const pool = [...patchIds];
+
+      // A partial Fisher–Yates shuffle selects a uniform subset without replacement.
+      for (let i = 0; i < count; i++) {
+        const j = i + Math.floor(Math.random() * (pool.length - i));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, count).sort((a, b) => a - b);
+    }
+
+    drawGrid(document.querySelector('#original-grid'));
+    const sampledCells = drawGrid(document.querySelector('#sample-grid'));
+    let trainingRate = Number(keepRate.value);
+    let trainingSample = samplePatches(trainingRate);
+
+    function render() {
+      const inference = document.querySelector('[name="mode"]:checked').value === 'inference';
+      const patches = inference ? patchIds : trainingSample;
+      const kept = new Set(patches);
+      const tokens = ['[CLS]', ...patches];
+      const items = tokens.map((token) => {
+        const item = document.createElement('li');
+        item.textContent = token;
+        return item;
+      });
+
+      keepRate.value = inference ? '100' : trainingRate;
+      keepRate.disabled = inference;
+      resample.disabled = inference;
+      sampledCells.forEach((cell, index) => cell.classList.toggle('dropped', !kept.has(patchIds[index])));
+      sequence.replaceChildren(...items);
+      keptPatches.textContent = patches.length;
+      sequenceLength.textContent = tokens.length;
+      attentionEntries.textContent = tokens.length ** 2;
+    }
+
+    function resampleTraining() {
+      trainingSample = samplePatches(trainingRate);
+      render();
+    }
+
+    keepRate.addEventListener('change', () => {
+      trainingRate = Number(keepRate.value);
+      resampleTraining();
+    });
+    resample.addEventListener('click', resampleTraining);
+    modeInputs.forEach((input) => input.addEventListener('change', render));
+    render();
+  </script>
+</body>
+</html>
