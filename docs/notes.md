@@ -1,0 +1,6 @@
+# Team lead notes for phase 02-B
+
+- **Key prompt (abridged)** — Prepare the English page around “How does keeping half the patches change attention size?” Label the calculation as a worked example and leave space for the method figure, demo, and experiment table.
+- **Output** — Responsive layout, section navigation, an inline decorative landscape, and a comparison of 17 × 17 and 9 × 9 attention score matrices. The three future resources are mentioned only in HTML comments.
+- **Checks** — Compared the sampling description with Section 3.1 and Figure 3 of the paper. Both external destinations returned HTTP 200. Inspected local screenshots at 390 and 1366 CSS pixels. Automated Chrome checks covered eight widths from 320 to 1440 pixels, including a direct file preview. Checked section links, keyboard focus, mobile menu dismissal, table values, horizontal overflow, browser errors, and network requests. Only the page, stylesheet, and script loaded.
+- **Revisions** — Loosened the title spacing and kept each author’s name together. Corrected the preview test to check the URL fragment for both local files and HTTP pages, then reran the checks successfully. No model experiment or performance measurement was performed.

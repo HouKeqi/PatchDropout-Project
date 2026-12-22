@@ -1,46 +1,162 @@
-body {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 3rem 1.25rem;
-  font: 1rem/1.6 system-ui, sans-serif;
-  color: #192c40;
-  background: #fff;
+:root {
+  --ink: #10274b;
+  --body: #465b77;
+  --blue: #1854d8;
+  --line: #dce5f2;
+  --wash: #f4f8ff;
+  font: 100%/1.6 system-ui, sans-serif;
+  color: var(--ink);
+  background: white;
 }
 
-.label {
-  color: #28567c;
-  font-weight: 600;
-}
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, figure { margin: 0; }
+p, figcaption, footer { color: var(--body); }
+p + p { margin-top: 1rem; }
+strong { color: var(--ink); }
+a { color: var(--blue); text-underline-offset: .2em; }
+a:hover { color: #0b388f; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
+.wrap { width: min(88%, 70rem); margin-inline: auto; }
+.skip { position: absolute; left: 1rem; top: -6rem; padding: .5rem 1rem; background: white; }
+.skip:focus { top: 1rem; }
 
-h1 {
-  font-size: clamp(1.65rem, 4vw, 2.4rem);
-  line-height: 1.2;
-}
-
-nav {
+header { border-bottom: 1px solid var(--line); }
+.bar, .brand, nav, #menu, .meta, .resources, .resources a, footer {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin: 1.5rem 0 2rem;
+  align-items: center;
 }
-
-nav a {
-  padding: 0.55rem 1rem;
-  border-radius: 0.35rem;
-  color: #fff;
-  background: #174f80;
-  text-decoration: none;
+.bar, footer { justify-content: space-between; gap: 1rem; }
+.bar { min-height: 4.75rem; }
+header a, .resources a, footer a { text-decoration: none; }
+.brand {
+  gap: .55rem;
+  font-size: 1.25rem;
+  font-weight: 750;
+  color: var(--ink);
+  letter-spacing: -.015em;
 }
+nav { gap: clamp(1rem, 2.6vw, 2.5rem); }
+nav a, #menu { color: var(--ink); font: 550 .94rem/1.5 system-ui, sans-serif; }
+nav a:hover, footer a:hover { color: var(--blue); text-decoration: underline; }
+#menu { gap: .6rem; padding: .6rem; background: white; border: 0; cursor: pointer; }
+#menu[hidden], nav[hidden] { display: none; }
 
-nav a:hover,
-nav a:focus-visible {
-  text-decoration: underline;
+.hero, .split, .row {
+  display: grid;
+  gap: clamp(2rem, 5vw, 5rem);
 }
-
-section {
-  border-top: 1px solid #d9e1e8;
+.hero {
+  grid-template-columns: 1.22fr 1fr;
+  align-items: center;
+  padding-block: clamp(3rem, 5.4vw, 5.5rem);
 }
+.landscape { width: 100%; display: block; }
+.meta { flex-wrap: wrap; gap: .75rem; font-size: .94rem; font-weight: 500; }
+.meta strong {
+  padding: .2rem .6rem;
+  background: #eaf1ff;
+  color: var(--blue);
+  border-radius: .3rem;
+  font-size: .8rem;
+  letter-spacing: .04em;
+}
+h1, h3 { font-weight: 650; letter-spacing: -.019em; line-height: 1.2; text-wrap: balance; }
+h1 { margin: 1.4rem 0 1.25rem; font-size: clamp(1.75rem, 2.55vw, 2.22rem); }
+h1 span {
+  display: block;
+  font-size: clamp(3.2rem, 5.4vw, 4.8rem);
+  line-height: 1.08;
+  letter-spacing: -.027em;
+  font-weight: 730;
+  margin-bottom: .55rem;
+}
+.authors { font-size: 1.08rem; text-wrap: balance; }
+.authors span { white-space: nowrap; }
+.resources { gap: .8rem; margin-top: 1.8rem; flex-wrap: wrap; }
+.resources a {
+  justify-content: center;
+  gap: .6rem;
+  padding: .7rem 1.28rem;
+  font-weight: 600;
+  line-height: 1.5;
+  border: 1px solid #b3c7e5;
+  border-radius: .55rem;
+  color: var(--ink);
+}
+.resources svg {
+  width: 1.22rem;
+  height: 1.22rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.resources a:hover { background: var(--wash); }
+.resources a:first-child { background: var(--blue); color: white; border-color: transparent; }
+.resources a:first-child:hover { background: #0d40ac; }
 
+section { scroll-margin-top: 1rem; }
+#overview { background: var(--wash); border-block: 1px solid var(--line); }
+.split { grid-template-columns: 1fr 1fr; align-items: center; padding-block: 4rem; }
 h2 {
-  font-size: 1.2rem;
+  color: var(--blue);
+  font-size: .85rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-weight: 750;
+}
+h3 { margin-bottom: 1rem; font-size: clamp(1.4rem, 2vw, 1.75rem); }
+.split h3 { margin-block: .8rem 1.3rem; font-size: clamp(1.8rem, 2.6vw, 2.35rem); }
+code { font-size: .93em; }
+figure {
+  padding: 1.6rem 1.8rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: white;
+}
+table { width: 100%; border-collapse: collapse; text-align: right; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 700; font-size: 1.18rem; padding-bottom: .6rem; }
+caption span { float: right; margin-top: .25rem; }
+caption span, thead, figcaption { color: var(--body); font-size: .875rem; font-weight: 450; }
+th, td { padding: .5rem 0; border-bottom: 1px solid var(--line); }
+th { font-weight: 550; }
+tbody th { text-align: left; }
+tbody td:last-child, thead th:last-child { color: var(--blue); font-weight: 650; }
+tbody tr:last-child > * { border: none; font-weight: 750; font-size: 1.12em; }
+figcaption { margin-top: .75rem; line-height: 1.5; }
+.row { grid-template-columns: 1fr 3fr; padding-block: 3rem; border-bottom: 1px solid var(--line); }
+.row > div { max-width: 44rem; }
+.row h2 { margin-top: .3rem; }
+footer { padding-block: 2rem; font-size: .9rem; }
+footer a { white-space: nowrap; }
+
+@media (max-width: 62rem) {
+  .wrap { width: 91%; }
+  .split { gap: 1.5rem; }
+  figure { padding: 1.2rem; }
+  .bar { flex-wrap: wrap; gap: 0; min-height: 4rem; }
+  nav { flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 0; padding-block: .5rem; }
+  nav a { padding-block: .65rem; }
+  .row { grid-template-columns: 12rem 1fr; }
+}
+
+@media (max-width: 50rem) {
+  .wrap { width: min(89%, 36rem); }
+  .hero, .split, .row { grid-template-columns: 1fr; }
+  .hero, .split { padding-block: 2.5rem; }
+  .landscape { width: min(94%, 23rem); margin-inline: auto; }
+  .row { gap: .7rem; padding-block: 2rem; }
+  h1 { font-size: clamp(1.45rem, 6vw, 1.85rem); }
+  h1 span { font-size: clamp(2rem, 11vw, 3.6rem); }
+  .meta { font-size: .85rem; gap: .55rem; }
+  .authors { font-size: 1rem; text-wrap: pretty; }
+  .resources { gap: .65rem; margin-top: 1.4rem; }
+  .resources a { padding-inline: .9rem; font-size: .95rem; }
+  figure { padding: 1rem; }
+  table { font-size: .9rem; }
+  caption span { float: none; display: block; margin-top: 0; }
+  thead { font-size: .8rem; }
+  footer { flex-wrap: wrap; gap: .5rem; }
 }
