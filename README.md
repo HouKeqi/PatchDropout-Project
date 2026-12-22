@@ -1,6 +1,6 @@
 # PatchDropout Course Project
 
-An independent deep learning course project about **PatchDropout: Economizing Vision Transformers Using Patch Dropout**. We plan to explain the method through an English project page, an interactive demo, and a small reproducible experiment. The initial page contains the paper details and section headings.
+An independent deep learning course project about **PatchDropout: Economizing Vision Transformers Using Patch Dropout**. The English project page explains patch sampling with a diagram, a live demo and a reproducible simulation. The simulation checks patch IDs, sequence lengths and attention matrix sizes. We did not train a model or measure its performance.
 
 **Yue Liu, Christos Matsoukas, Fredrik Strand, Hossein Azizpour, and Kevin Smith**
 IEEE/CVF Winter Conference on Applications of Computer Vision (WACV), 2023
@@ -17,7 +17,11 @@ IEEE/CVF Winter Conference on Applications of Computer Vision (WACV), 2023
 | Member 4 | [interactive/](interactive/) | Build and test a standalone English demo. |
 | Member 5 | [materials/](materials/) | Prepare the method diagram and course report draft. |
 
-The page uses `docs/index.html`, `docs/style.css`, and `docs/script.js`. The lead will place approved graphics in `docs/assets/`, the integrated demo in `docs/demo/`, and display data in `docs/data/`.
+The page uses `docs/index.html`, `docs/style.css`, and `docs/script.js`. The [method diagram](docs/assets/method.svg), [embedded demo](docs/demo/demo.html) and [simulation results](docs/data/results.json) are included under `docs/`. All page assets use relative paths. The page is ready for static hosting from `main` → `/docs`.
+
+## Reproducing the table
+
+Run `python3 -B experiments/experiment.py` with Python 3 from the repository root. It regenerates `experiments/results.json` using only the standard library. To leave the original files untouched, run a copy of the script in a temporary directory. Compare the output with `docs/data/results.json`. The English page contains a static copy of the five rows for offline viewing. See [experiment notes](experiments/experiment.md) for the sampling order and seed comparison.
 
 ## Local preview
 

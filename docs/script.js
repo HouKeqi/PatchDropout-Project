@@ -21,3 +21,21 @@ document.addEventListener('keydown', (event) => {
     menu.focus();
   }
 });
+
+// The file preview has opaque origins, so identify the emitting frame as well.
+const sampler = document.querySelector('#sampler');
+const localPreview = location.protocol === 'file:';
+window.addEventListener('message', (event) => {
+  if (event.source !== sampler.contentWindow) return;
+  if (!localPreview && event.origin !== location.origin) return;
+  const { type, height } = event.data ?? {};
+  if (type === 'sampler-height' && Number.isInteger(height) && height > 0) {
+    sampler.height = String(height);
+  }
+});
+// An offscreen file iframe may defer ResizeObserver until it enters the viewport.
+function measureSampler() {
+  sampler.contentWindow.postMessage('measure-sampler', localPreview ? '*' : location.origin);
+}
+window.addEventListener('load', measureSampler);
+window.addEventListener('resize', measureSampler);

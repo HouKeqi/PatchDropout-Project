@@ -7,7 +7,6 @@
   <meta name="description" content="An independent course project on PatchDropout, with a worked example of how sampling image patches changes the size of an attention score matrix.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
-  <script defer src="script.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#overview">Skip to overview</a>
@@ -115,8 +114,8 @@
         <div>
           <h2>Overview</h2>
           <h3>How does keeping half the patches change attention size?</h3>
-          <p>Start with a 4 × 4 image grid. Number the patches from 1 to 16, left to right across each row. Keep eight patches and one class token <code>[CLS]</code>. That leaves nine tokens.</p>
-          <p>Each token gets a score against every token, including itself. One attention head now computes <strong>81 scores instead of 289</strong>.</p>
+          <p>A Vision Transformer (ViT) turns image patches into tokens. With a fixed patch size, higher resolution means more tokens. Global self-attention compares every token with every token, including itself. Doubling the sequence length quadruples the number of scores.</p>
+          <p>PatchDropout uses the redundancy in images to shorten the training sequence. On a 4 × 4 grid, keeping eight patches plus one class token gives nine tokens. Each head computes <strong>81 scores instead of 289</strong>.</p>
         </div>
         <figure>
           <table>
@@ -131,39 +130,94 @@
               <tr><th scope="row">Score count</th><td>289</td><td>81</td></tr>
             </tbody>
           </table>
-          <figcaption>This calculation describes matrix size only. It gives no measurements of speed, memory use, or accuracy.</figcaption>
+          <figcaption>The class token stays in both sequences. For a sequence of length <var>L</var>, each head has <var>L</var> × <var>L</var> score entries.</figcaption>
         </figure>
       </div>
     </section>
 
-    <section class="wrap row" id="method">
-      <h2>Method</h2>
-      <div>
-        <h3>Sample after adding position information</h3>
-        <p>The model adds positional embeddings to the patch tokens. During training, PatchDropout randomly samples these tokens without replacement, giving each patch an equal chance. The selected tokens keep their original position information. The model always keeps <code>[CLS]</code> and uses all patches at inference.</p>
-        <!-- Phase 03: integrate assets/method.svg here. -->
+    <section class="wrap block" id="method">
+      <div class="row">
+        <h2>Method</h2>
+        <div>
+          <h3>Keep the position, even when neighbors disappear</h3>
+          <p>Number the 16 patches from left to right, row by row. The model adds a positional embedding to each patch token before the first Transformer block. During training, PatchDropout samples these tokens uniformly without replacement. A selected patch keeps its original position even if earlier patches disappear.</p>
+          <p>When a class token <code>[CLS]</code> is present, it stays outside the draw. At inference, the model uses every patch.</p>
+        </div>
+      </div>
+      <figure class="diagram">
+        <a href="assets/method.svg" target="_blank" rel="noopener">
+          <img src="assets/method.svg" width="1120" height="456" alt="A 4 by 4 grid receives positional embeddings. Training keeps eight patches plus the class token, while inference sends all 17 tokens to the Transformer.">
+          <span>View full-size diagram ↗</span>
+        </a>
+        <figcaption><strong>Illustrative sample.</strong> Patch 3 follows patch 1 in the training sequence but still represents the third position in the grid. The live demo and the seeded simulation can select different patches.</figcaption>
+      </figure>
+    </section>
+
+    <section id="interactive-demo">
+      <div class="wrap block">
+        <div class="row">
+          <h2>Interactive Demo</h2>
+          <div>
+            <h3>Which patches stay in the sequence?</h3>
+            <p>Choose a training keep rate and press <strong>Resample</strong> for a fresh random draw. At 50%, the patch IDs can change, but each head still has 81 scores. Switch to <strong>Inference</strong> to restore every patch.</p>
+          </div>
+        </div>
+        <iframe id="sampler" src="demo/demo.html" title="Live PatchDropout sampling and attention score counts" height="650"></iframe>
       </div>
     </section>
-    <section class="wrap row" id="interactive-demo">
-      <h2>Interactive Demo</h2>
-      <div>
-        <h3>Which patches stay in the sequence?</h3>
-        <p>The upcoming demo will show how a sample of patches maps back to the original grid.</p>
-        <!-- Phase 03: embed demo/demo.html here. -->
+
+    <section class="wrap block" id="our-experiment">
+      <div class="row">
+        <h2>Our Experiment</h2>
+        <div>
+          <h3>Different samples, same matrix size</h3>
+          <p>We simulated a 4 × 4 grid with position IDs 1–16. We seeded Python’s random generator once with <strong>42</strong> and sampled without replacement at each training rate, in the order shown. We sorted the selected IDs and prepended one <code>[CLS]</code> token to each sequence.</p>
+        </div>
+      </div>
+      <div class="results">
+        <table>
+          <caption>Sampling results <span>One head · Seed 42</span></caption>
+          <thead>
+            <tr>
+              <th scope="col">Mode</th>
+              <th scope="col"><span>Input </span>rate</th>
+              <th scope="col">Kept<span> patches</span></th>
+              <th scope="col">Tokens</th>
+              <th scope="col">Scores</th>
+            </tr>
+          </thead>
+          <tbody>
+              <tr><th scope="row">Training</th><td>25%</td><td>4</td><td>5</td><td>25</td></tr>
+              <tr><th scope="row">Training</th><td>50%</td><td>8</td><td>9</td><td>81</td></tr>
+              <tr><th scope="row">Training</th><td>75%</td><td>12</td><td>13</td><td>169</td></tr>
+              <tr><th scope="row">Training</th><td>100%</td><td>16</td><td>17</td><td>289</td></tr>
+              <tr><th scope="row">Inference</th><td>50%</td><td>16</td><td>17</td><td>289</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Why 289 at 50%?</strong> Inference ignores the training keep rate. All 16 patches plus <code>[CLS]</code> give 17 tokens and 17 × 17 scores.</p>
+      </div>
+      <div class="analysis">
+        <div>
+          <h4>Changing the seed</h4>
+          <p>At 50% in training, seed 42 kept patch 3 and dropped patch 5. Repeating the same sequence of draws with seed 43 reversed those two choices. Both samples had 8 patches, 9 tokens and 81 scores.</p>
+        </div>
+        <div>
+          <h4>Limitations</h4>
+          <p>Our simulation checks random sampling and counts matrix entries. We did not train or run a Vision Transformer. These counts alone cannot establish changes in runtime, memory use or accuracy.</p>
+        </div>
+      </div>
+      <div class="links">
+        <a href="data/results.json" download>Download results (JSON)</a>
+        <a href="https://github.com/HouKeqi/PatchDropout-Project/blob/main/experiments/experiment.py">View Python script ↗</a>
       </div>
     </section>
-    <section class="wrap row" id="our-experiment">
-      <h2>Our Experiment</h2>
-      <div>
-        <h3>Checking the token counts</h3>
-        <p>We plan to compare the sampled sequence lengths with the worked example. This section will report our results after verification.</p>
-        <!-- Phase 03: insert the table of verified data/results.json values here. -->
-      </div>
-    </section>
+
     <section class="wrap row" id="references">
       <h2>References</h2>
       <div>
-        <p>Liu et al. <a href="https://arxiv.org/pdf/2208.07220#page=3">PatchDropout: Economizing Vision Transformers Using Patch Dropout</a>. WACV 2023. See Section 3.1 and Figure 3.</p>
+        <h3>Results reported in the paper</h3>
+        <p>On CSAW images at 896 × 896 resolution, Liu et al. reported an AUC of 66.63% and a computational cost of 79.96 GFLOPs at a 25% training keep rate. With all patches, they reported 66.47% AUC and 449.98 GFLOPs. These figures come from the authors’ <a href="https://arxiv.org/pdf/2208.07220#page=5">Table 1</a>.</p>
+        <p>Liu et al. <a href="https://arxiv.org/pdf/2208.07220#page=3">PatchDropout: Economizing Vision Transformers Using Patch Dropout</a>. WACV 2023. See Section 3.1 and Figure 3 for the sampling procedure.</p>
         <p><a href="https://github.com/yueliukth/PatchDropout">Authors’ PyTorch implementation</a> on GitHub.</p>
       </div>
     </section>
@@ -172,5 +226,6 @@
     <span>Independent deep learning course project</span>
     <a href="#top">Back to top ↑</a>
   </footer>
+  <script src="script.js"></script>
 </body>
 </html>
