@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PatchDropout | Deep Learning Course Project</title>
-  <meta name="description" content="An independent course project on PatchDropout, with a worked example of how sampling image patches changes the size of an attention score matrix.">
+  <meta name="description" content="An independent course project on PatchDropout, with a live image sampler, training benchmarks, a CIFAR-10 pilot and a simulation of small-region omission.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -27,9 +27,11 @@
       </button>
       <nav id="sections" aria-label="Page sections">
         <a href="#overview">Overview</a>
+        <a href="#findings">Results</a>
+        <a href="#video">Video</a>
         <a href="#method">Method</a>
-        <a href="#interactive-demo">Interactive Demo</a>
-        <a href="#our-experiment">Our Experiment</a>
+        <a href="#interactive-demo">Live Demo</a>
+        <a href="#our-experiment">Sampling</a>
         <a href="#references">References</a>
       </nav>
     </div>
@@ -53,6 +55,7 @@
             </svg>
             Official Code
           </a>
+          <a class="jump" href="#findings">Our results ↓</a>
         </div>
       </div>
 
@@ -135,6 +138,99 @@
       </div>
     </section>
 
+    <section id="findings" class="wrap block">
+      <div class="report-head">
+        <div>
+          <h2>Our results</h2>
+          <h3>What changes when we keep fewer patches?</h3>
+        </div>
+        <a href="#video">Watch the results video ↓</a>
+      </div>
+      <div class="highlights">
+        <a href="#runtime"><b>3.05×</b>Training step speedup at 384 px</a>
+        <a href="#cifar"><b>56.69%</b>CIFAR-10 test accuracy at 50% keep</a>
+        <a href="#omission"><b>49.97%</b>One-patch omission at 50% keep</a>
+      </div>
+      <div class="panels">
+        <article id="runtime">
+          <div class="title-line">
+            <div>
+              <p class="category">01 &nbsp; GPU benchmark</p>
+              <h3>Runtime &amp; Memory</h3>
+            </div>
+            <div class="toggle" role="group" aria-label="Input resolution">
+              <button value="224" aria-pressed="false">224 × 224</button>
+              <button value="384" aria-pressed="true">384 × 384</button>
+            </div>
+          </div>
+          <p class="finding">At 384 px, keeping 25% cut the median step from 36.31 to 11.91 ms, but at 224 px it was slightly slower than keeping 50% (8.06 vs. 7.90 ms).</p>
+          <table aria-label="Measured training steps by keep rate">
+            <thead><tr>
+              <th scope="col">Keep</th><th scope="col">Step (ms)</th>
+              <th scope="col">Images/s</th><th scope="col">Peak (MiB)</th><th scope="col">Speedup</th>
+            </tr></thead>
+            <tbody aria-live="polite"></tbody>
+          </table>
+          <p class="detail">NVIDIA GeForce RTX 4060 Ti · Batch 32 · Synthetic images · 16 × 16 patches. We timed 20 synchronized training steps after 5 warmups. Speedup compares median times against 100% at the same resolution. Peak memory is the maximum CUDA allocation after warmup.</p>
+        </article>
+
+        <article id="cifar">
+          <p class="category">02 &nbsp; Model training</p>
+          <h3>CIFAR-10 Pilot</h3>
+          <p class="finding">At 50% keep, test accuracy exceeded the full-patch baseline by <strong>4.67 percentage points</strong> in this run.</p>
+          <div class="toggle" role="group" aria-label="Learning curve metric">
+            <button value="val_acc_pct" aria-pressed="true">Validation accuracy</button>
+            <button value="train_loss" aria-pressed="false">Training loss</button>
+          </div>
+          <div id="curve" aria-live="polite"></div>
+          <table aria-label="CIFAR-10 results after 20 epochs">
+            <thead><tr><th scope="col">Keep</th><th scope="col">Train (s)</th><th scope="col">Test accuracy</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="detail">Separate classification runs used 10,000 training, 2,000 validation and 10,000 test images. We trained for 20 epochs with 4 × 4 patches and evaluated with all patches. Time excludes evaluation and checkpointing. One seed per setting (42 for setup, 43 for sampling) cannot establish an optimal rate.</p>
+        </article>
+
+        <article id="omission">
+          <p class="category">03 &nbsp; Theory and simulation</p>
+          <h3>Can a small region disappear?</h3>
+          <p class="finding">At 50% keep, the simulated miss rate fell from <strong>49.97% to 3.63%</strong> as the target grew from one patch to four.</p>
+          <div class="toggle" role="group" aria-label="Keep rate for the omission simulation">
+            <button value="4" aria-pressed="false">25%</button>
+            <button value="8" aria-pressed="true">50%</button>
+            <button value="12" aria-pressed="false">75%</button>
+            <button value="16" aria-pressed="false">100%</button>
+          </div>
+          <p class="legend" id="coverage"></p>
+          <table aria-label="Probability of omitting all target patches">
+            <thead><tr><th scope="col">K</th><th scope="col">Theory</th><th scope="col">Simulated</th></tr></thead>
+            <tbody aria-live="polite"></tbody>
+          </table>
+          <p class="detail">A miss means all <var>K</var> patches covering a target were dropped. We drew <var>M</var> of 16 patches without replacement, excluding <code>[CLS]</code>, for 10,000 trials per setting (seed 42).</p>
+          <p class="equation">P(miss) = C(16 − K, M) / C(16, M)</p>
+          <p class="detail">The numerator counts draws outside the region. A miss is impossible if M &gt; 16 − K. This measures patch coverage only, not recognition accuracy.</p>
+        </article>
+      </div>
+      <div class="sources">
+        <strong>Team data · JSON</strong>
+        <a href="data/benchmark.json" download>Runtime</a>
+        <a href="data/cifar10.json" download>CIFAR-10</a>
+        <a href="data/miss.json" download>Omission</a>
+      </div>
+    </section>
+
+    <section id="video">
+      <div class="wrap block film">
+        <div>
+          <h2>Results video</h2>
+          <h3>From patch counts to training runs</h3>
+          <p>Follow our GPU measurements, CIFAR-10 pilot and small-region simulation in 86 seconds. The video includes English captions.</p>
+        </div>
+        <video src="assets/results.mp4" controls playsinline preload="metadata" width="1280" height="720" aria-label="PatchDropout course project results">
+          <a href="assets/results.mp4">Open the MP4 video</a>
+        </video>
+      </div>
+    </section>
+
     <section class="wrap block" id="method">
       <div class="row">
         <h2>Method</h2>
@@ -159,7 +255,7 @@
           <h2>Interactive Demo</h2>
           <div>
             <h3>Which patches stay in the sequence?</h3>
-            <p>Choose a training keep rate and press <strong>Resample</strong> for a fresh random draw. At 50%, the patch IDs can change, but each head still has 81 scores. Switch to <strong>Inference</strong> to restore every patch.</p>
+            <p>Try the example or choose a local image. Change the grid and press <strong>Resample</strong> to see which patches survive. <strong>Inference</strong> restores every patch. The independent calculator estimates matrix size and arithmetic cost for your own settings.</p>
           </div>
         </div>
         <iframe id="sampler" src="demo/demo.html" title="Live PatchDropout sampling and attention score counts" height="650"></iframe>
@@ -168,7 +264,7 @@
 
     <section class="wrap block" id="our-experiment">
       <div class="row">
-        <h2>Our Experiment</h2>
+        <h2>Sampling check</h2>
         <div>
           <h3>Different samples, same matrix size</h3>
           <p>We simulated a 4 × 4 grid with position IDs 1–16. We seeded Python’s random generator once with <strong>42</strong> and sampled without replacement at each training rate, in the order shown. We sorted the selected IDs and prepended one <code>[CLS]</code> token to each sequence.</p>
@@ -203,7 +299,7 @@
         </div>
         <div>
           <h4>Limitations</h4>
-          <p>Our simulation checks random sampling and counts matrix entries. We did not train or run a Vision Transformer. These counts alone cannot establish changes in runtime, memory use or accuracy.</p>
+          <p>This simulation checks sampling and counts matrix entries. The training times, memory use and accuracy in <a href="#findings">our results</a> come from separate model runs.</p>
         </div>
       </div>
       <div class="links">
@@ -227,5 +323,6 @@
     <a href="#top">Back to top ↑</a>
   </footer>
   <script src="script.js"></script>
+  <script src="charts.js"></script>
 </body>
 </html>

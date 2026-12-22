@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "model": {
+      "name": "ViT",
+      "width": 192,
+      "depth": 4,
+      "heads": 3,
+      "mlp_ratio": 4,
+      "classes": 10,
+      "dropout": 0,
+      "norm": "pre",
+      "activation": "GELU"
+    },
+    "device": "NVIDIA GeForce RTX 4060 Ti",
+    "torch": "2.7.1+cu118",
+    "torchvision": "0.22.1+cu118",
+    "precision": "BF16 autocast, FP32 parameters",
+    "patch_size": 16,
+    "batch": 32,
+    "seed": 42,
+    "patch_seed": 43,
+    "keep_rates": [
+      1.0,
+      0.75,
+      0.5,
+      0.25
+    ],
+    "kept_patches": "floor(rate * patches)",
+    "optimizer": "AdamW",
+    "lr": 0.0005,
+    "weight_decay": 0.05,
+    "loss": "cross entropy",
+    "resolutions": [
+      224,
+      384
+    ],
+    "warmup_steps": 5,
+    "timed_steps": 20,
+    "input": "Fixed device-resident Gaussian images and random labels",
+    "timing": "Median synchronized wall time per full training step",
+    "peak_mib": "CUDA peak allocated after warmup",
+    "schedule": "constant"
+  },
+  "rows": [
+    {
+      "resolution": 224,
+      "keep_rate": 1.0,
+      "batch": 32,
+      "step_ms": 11.043900000000217,
+      "images_s": 2897.5271416799656,
+      "peak_mib": 272.6279296875,
+      "speedup": 1.0
+    },
+    {
+      "resolution": 224,
+      "keep_rate": 0.75,
+      "batch": 32,
+      "step_ms": 9.043850000000297,
+      "images_s": 3538.316093256627,
+      "peak_mib": 240.154296875,
+      "speedup": 1.221150284447426
+    },
+    {
+      "resolution": 224,
+      "keep_rate": 0.5,
+      "batch": 32,
+      "step_ms": 7.897200000000382,
+      "images_s": 4052.0690877777506,
+      "peak_mib": 183.35693359375,
+      "speedup": 1.3984576812034244
+    },
+    {
+      "resolution": 224,
+      "keep_rate": 0.25,
+      "batch": 32,
+      "step_ms": 8.062350000000329,
+      "images_s": 3969.0660911519217,
+      "peak_mib": 131.72412109375,
+      "speedup": 1.369811531377299
+    },
+    {
+      "resolution": 384,
+      "keep_rate": 1.0,
+      "batch": 32,
+      "step_ms": 36.3083000000004,
+      "images_s": 881.341180942089,
+      "peak_mib": 716.857421875,
+      "speedup": 1.0
+    },
+    {
+      "resolution": 384,
+      "keep_rate": 0.75,
+      "batch": 32,
+      "step_ms": 25.95140000000029,
+      "images_s": 1233.0741308753918,
+      "peak_mib": 581.958984375,
+      "speedup": 1.3990882958144837
+    },
+    {
+      "resolution": 384,
+      "keep_rate": 0.5,
+      "batch": 32,
+      "step_ms": 17.68035000000001,
+      "images_s": 1809.9189212883218,
+      "peak_mib": 435.232421875,
+      "speedup": 2.0535962240566716
+    },
+    {
+      "resolution": 384,
+      "keep_rate": 0.25,
+      "batch": 32,
+      "step_ms": 11.90844999999996,
+      "images_s": 2687.167515503706,
+      "peak_mib": 293.71484375,
+      "speedup": 3.048952634473884
+    }
+  ]
+}
