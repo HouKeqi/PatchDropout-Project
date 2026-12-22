@@ -1,0 +1,147 @@
+{
+  "N": 16,
+  "seed": 42,
+  "trials": 10000,
+  "rows": [
+    {
+      "K": 1,
+      "M": 4,
+      "misses": 7540,
+      "theory": 0.75,
+      "observed": 0.754
+    },
+    {
+      "K": 1,
+      "M": 8,
+      "misses": 4997,
+      "theory": 0.5,
+      "observed": 0.4997
+    },
+    {
+      "K": 1,
+      "M": 12,
+      "misses": 2509,
+      "theory": 0.25,
+      "observed": 0.2509
+    },
+    {
+      "K": 1,
+      "M": 16,
+      "misses": 0,
+      "theory": 0.0,
+      "observed": 0.0
+    },
+    {
+      "K": 2,
+      "M": 4,
+      "misses": 5451,
+      "theory": 0.55,
+      "observed": 0.5451
+    },
+    {
+      "K": 2,
+      "M": 8,
+      "misses": 2315,
+      "theory": 0.23333333333333334,
+      "observed": 0.2315
+    },
+    {
+      "K": 2,
+      "M": 12,
+      "misses": 531,
+      "theory": 0.05,
+      "observed": 0.0531
+    },
+    {
+      "K": 2,
+      "M": 16,
+      "misses": 0,
+      "theory": 0.0,
+      "observed": 0.0
+    },
+    {
+      "K": 3,
+      "M": 4,
+      "misses": 3881,
+      "theory": 0.39285714285714285,
+      "observed": 0.3881
+    },
+    {
+      "K": 3,
+      "M": 8,
+      "misses": 983,
+      "theory": 0.1,
+      "observed": 0.0983
+    },
+    {
+      "K": 3,
+      "M": 12,
+      "misses": 72,
+      "theory": 0.007142857142857143,
+      "observed": 0.0072
+    },
+    {
+      "K": 3,
+      "M": 16,
+      "misses": 0,
+      "theory": 0.0,
+      "observed": 0.0
+    },
+    {
+      "K": 4,
+      "M": 4,
+      "misses": 2802,
+      "theory": 0.27197802197802196,
+      "observed": 0.2802
+    },
+    {
+      "K": 4,
+      "M": 8,
+      "misses": 363,
+      "theory": 0.038461538461538464,
+      "observed": 0.0363
+    },
+    {
+      "K": 4,
+      "M": 12,
+      "misses": 5,
+      "theory": 0.0005494505494505495,
+      "observed": 0.0005
+    },
+    {
+      "K": 4,
+      "M": 16,
+      "misses": 0,
+      "theory": 0.0,
+      "observed": 0.0
+    },
+    {
+      "K": 8,
+      "M": 4,
+      "misses": 377,
+      "theory": 0.038461538461538464,
+      "observed": 0.0377
+    },
+    {
+      "K": 8,
+      "M": 8,
+      "misses": 1,
+      "theory": 7.77000777000777e-05,
+      "observed": 0.0001
+    },
+    {
+      "K": 8,
+      "M": 12,
+      "misses": 0,
+      "theory": 0.0,
+      "observed": 0.0
+    },
+    {
+      "K": 8,
+      "M": 16,
+      "misses": 0,
+      "theory": 0.0,
+      "observed": 0.0
+    }
+  ]
+}
