@@ -1,0 +1,16 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "engine": "edge-tts 7.4.2",
+  "scenes": [
+    {"start": 0, "tempo": 0.95, "end": 8, "text": "How much of an image does a Vision Transformer really need during training? Let's explore Patch Dropout."},
+    {"start": 8, "tempo": 1.025, "end": 18, "text": "We add positional information, then sample patch tokens uniformly without replacement. We always keep the classification token. At inference, we use every patch."},
+    {"start": 18, "tempo": 0.96, "end": 25, "text": "Halving the patches cuts the score count from two hundred eighty-nine to eighty-one. We still need to measure speed."},
+    {"start": 25, "tempo": 0.96, "end": 32, "text": "The authors reported similar A U C with less computation, keeping just a quarter of the patches."},
+    {"start": 32, "end": 42, "text": "At three eighty-four, step time fell from thirty-six point three one to eleven point nine one milliseconds. That's three point zero five times faster."},
+    {"start": 42, "end": 51, "text": "At two hundred twenty-four pixels, keeping half the patches was slightly faster than keeping a quarter. Dropping more patches doesn't always help."},
+    {"start": 51, "end": 62, "text": "On See-far ten, keeping half the patches gave us fifty-six point six nine percent test accuracy. That's four point six seven percentage points above the full-patch baseline."},
+    {"start": 62, "tempo": 0.95, "end": 70, "text": "What if the target fits in one patch? Keeping eight of sixteen gives us a fifty percent chance of missing it."},
+    {"start": 70, "tempo": 1.04, "end": 78, "text": "As the target grew from one patch to four, simulated misses fell from forty-nine point nine seven percent to three point six three percent."},
+    {"start": 78, "end": 86, "text": "Patch Dropout balances speed, accuracy, and coverage. One short run per setting can't tell us which keep rate is best."}
+  ]
+}

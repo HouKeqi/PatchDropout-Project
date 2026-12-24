@@ -18,3 +18,9 @@
 - **Prompt (abridged)** — Present the team's existing measurements, omission simulation, demo and captioned video. Keep the first worked example and avoid rerunning experiments.
 - **Output and edits** — Added linked findings, resolution comparisons, switchable learning curves, omission probabilities and the results player. Bundled the supplied rows for offline charts and adapted the image sampler and calculator to the resizing iframe. Updated the earlier simulation's scope and retained the slower 25% result at 224 px.
 - **Integration check** — At 1440 and 390 CSS pixels on a local project subpath, switched the three chart controls, observed iframe resizing, played the video and checked resource loading. The 384 px, 25% row matched the supplied benchmark after rounding. Saved a results screenshot outside the repository. Reused the team's experimental and validation records.
+
+## English narration
+
+- **Prompt (abridged)** — Add ten synchronized English lines without altering the captions, visuals or runtime.
+- **Edits** — Archived Andrew Neural takes, timing and offline assembly instructions. Adjusted pacing to fit the scenes, replaced both MP4 copies and updated the player description.
+- **Check** — Both tracks run for 86 seconds. The H.264 stream hash matched the original. All ten lines fit their windows. Local speech recognition confirmed the numbers in scenes 5, 7 and 9. Chrome decoded audio on manual playback with controls enabled and autoplay off.
